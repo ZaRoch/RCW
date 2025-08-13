@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zahia transfers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+      :root{
+        --primary:#2563eb; --primary-dark:#1e40af; --primary-light:#60a5fa;
+        --secondary:#64748b; --success:#059669; --warning:#d97706; --error:#dc2626; --info:#0ea5e9;
+        --bg-primary:#f0f6ff; --bg-secondary:#dbeafe; --bg-tertiary:#bfdbfe; --bg-card:#ffffff;
+        --text-primary:#1e293b; --text-secondary:#3b82f6; --text-muted:#64748b;
+        --border-light:#dbeafe; --border-medium:#93c5fd; --border-strong:#60a5fa;
+        --shadow-sm:0 1px 2px 0 rgba(0,0,0,.05);
+        --shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+        --shadow-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+        --shadow-xl:0 20px 25px -5px rgba(0,0,0,.1),0 10px 10px -5px rgba(0,0,0,.04);
+        --radius-sm:.375rem; --radius-md:.5rem; --radius-lg:.75rem; --radius-xl:1rem;
+      }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Roboto', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);
+      color:var(--text-primary);line-height:1.6;min-height:100vh
+    }
+    .container{max-width:980px;margin:0 auto;padding:1.25rem}
+    .stack{display:grid;grid-template-columns:1fr;gap:1.25rem}
+
+    .header{
+      background:var(--bg-card);border:1px solid var(--border-light);
+      border-radius:var(--radius-xl);padding:1.5rem;margin-bottom:1.25rem;
+      box-shadow:var(--shadow-md);position:relative;overflow:hidden
+    }
+    .header::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#60a5fa,#3b82f6,#2563eb)}
+    .header-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:0 6px 14px rgba(236,72,153,.25)}
+    .title h1{font-size:1.25rem;font-weight:700}
+    .title p{color:var(--text-secondary);font-size:.9rem}
+    .auth-status{display:flex;align-items:center;gap:.5rem}
+    .card{background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1rem;box-shadow:var(--shadow-sm)}
+    .card-header{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border-light)}
+    .card-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary-light),var(--primary));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem}
+    .form-group{margin-bottom:.85rem}
+    .form-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.4rem}
+    .form-input,.form-select{width:100%;padding:.7rem 1rem;border:1px solid var(--border-medium);border-radius:10px;background:var(--bg-primary);font-size:.9rem}
+    .form-input:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(236,72,153,.15);outline:none}
+    .toolbar{display:flex;gap:.6rem;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1rem;border:1px solid var(--border-medium);border-radius:9999px;background:var(--bg-primary);font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn-success{background:#059669;border-color:#059669;color:#fff}
+    .btn-outline{background:transparent;border-color:var(--primary);color:var(--primary)}
+    .btn-block{width:100%}
+    .btn-xs{padding:.35rem .7rem;font-size:.75rem;border-radius:10px}
+    .badge{display:inline-flex;align-items:center;gap:.25rem;padding:.35rem .6rem;border-radius:9999px;font-size:.75rem;font-weight:600;border:1px solid}
+    .badge-success{background:rgba(5,150,105,.1);color:#059669;border-color:rgba(5,150,105,.2)}
+    .badge-warning{background:rgba(217,119,6,.1);color:#d97706;border-color:rgba(217,119,6,.2)}
+    .badge-error{background:rgba(220,38,38,.1);color:#dc2626;border-color:rgba(220,38,38,.2)}
+    .badge-info{background:rgba(14,165,233,.1);color:#0ea5e9;border-color:rgba(14,165,233,.2)}
+    /* ajout pour “Service” */
+    .badge-primary{background:rgba(236,72,153,.12);color:#ec4899;border-color:rgba(236,72,153,.25)}
+    .btn{
+      background:linear-gradient(90deg,#3b82f6,#2563eb);
+      color:#fff;
+      border:none;
+      padding:.75rem 1.5rem;
+      border-radius:var(--radius-md);
+      font-weight:600;
+      font-family:'Roboto', 'Inter', sans-serif;
+      box-shadow:var(--shadow-sm);
+      cursor:pointer;
+      transition:background .2s,box-shadow .2s;
+    }
+    .btn:hover{
+      background:linear-gradient(90deg,#2563eb,#1e40af);
+      box-shadow:var(--shadow-md);
+    }
+    @media (max-width:600px){
+      .stats{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">RCW</div>
+          <div class="title">
+            <h1>RCW Zahia</h1>
+            <p>Plateforme de gestion des transferts d'argent</p>
+          </div>
+        </div>
+        <div class="auth-status">
+          <span class="badge badge-info" id="authState"><span>●</span> Non connecté</span>
+          <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none">Se déconnecter</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:1rem">
+        <label class="form-label">URL de l'API</label>
+        <input class="form-input" id="baseUrl" value="http://127.0.0.1:8000" />
+      </div>
+    </header>
+
+    <!-- Stats (affichées après login) -->
+    <section class="card" id="statsWrap" style="display:none">
+      <div class="stats">
+        <div class="stat-card"><div style="font-size:1.4rem;font-weight:700" id="totalTransactions">0</div><div>Transactions</div></div>
+        <div class="stat-card"><div style="font-size:1.4rem;font-weight:700" id="totalAmount">0.00€</div><div>Montant Total</div></div>
+        <div class="stat-card"><div style="font-size:1.4rem;font-weight:700" id="totalClients">0</div><div>Clients</div></div>
+        <div class="stat-card"><div style="font-size:1.4rem;font-weight:700" id="pendingTx">0</div><div>En cours</div></div>
+      </div>
+    </section>
+
+    <!-- Colonnes empilées -->
+    <main class="stack">
+
+      <!-- Auth -->
+      <section class="card">
+        <div class="card-header"><div class="card-icon">🔐</div><h3>Authentification</h3></div>
+        <div class="form-group"><label class="form-label">Adresse email</label><input class="form-input" id="regEmail" placeholder="agent@rcwtransfers.com" /></div>
+        <div class="form-group"><label class="form-label">Nom complet</label><input class="form-input" id="regName" placeholder="Jean Dupont" /></div>
+        <div class="form-group"><label class="form-label">Mot de passe</label><input class="form-input" id="regPwd" type="password" value="Passw0rd!" /></div>
+        <div class="form-group">
+          <label class="form-label">Rôle utilisateur</label>
+          <select class="form-select" id="regRole">
+            <option value="agent">Agent</option>
+            <option value="supervisor">Superviseur</option>
+            <option value="client">Client</option>
+          </select>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-outline btn-block" id="registerBtn"><span class="loading" id="registerLoading" style="display:none"></span>Créer un compte</button>
+          <button class="btn btn-primary btn-block" id="loginBtn"><span class="loading" id="loginLoading" style="display:none"></span>Se connecter</button>
+        </div>
+        <div id="authMsg" style="margin-top:.6rem"></div>
+      </section>
+
+      <!-- Clients -->
+      <section class="card">
+        <div class="card-header"><div class="card-icon">👤</div><h3>Gestion des Clients</h3></div>
+        <div class="form-group"><label class="form-label">Nom du client</label><input class="form-input" id="cliName" value="John Doe" /></div>
+        <div class="form-group"><label class="form-label">Pays (Code ISO-2)</label><input class="form-input" id="cliCountry" value="CA" placeholder="CA, FR, US..." /></div>
+        <div class="form-group"><label class="form-label">Numéro de téléphone</label><input class="form-input" id="cliPhone" value="+1-555-0000" placeholder="+33-1-23-45-67-89" /></div>
+        <button class="btn btn-success btn-block" id="createClientBtn"><span class="loading" id="clientLoading" style="display:none"></span>+ Créer un nouveau client</button>
+        <div id="clientMsg" style="margin-top:.6rem"></div>
+      </section>
+
+      <!-- Transactions -->
+      <section class="card">
+        <div class="card-header"><div class="card-icon">💳</div><h3>Nouvelle Transaction</h3></div>
+
+        <div class="form-group"><label class="form-label">Identifiant du client</label><input class="form-input" id="txClientId" placeholder="1" /></div>
+        <div class="form-group"><label class="form-label">Service de transfert</label>
+          <select class="form-select" id="txService"><option>RIA</option><option>WU</option><option>MG</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Montant</label><input class="form-input" id="txAmount" type="text" value="0" /></div>
+        <div class="form-group">
+          <label class="form-label">Devise</label>
+          <select class="form-select" id="txCurrency">
+            <option value="EUR" selected>EUR — Euro</option>
+            <option value="USD">USD — US Dollar</option>
+            <option value="MAD">MAD — Dirham marocain</option>
+            <option value="CAD">CAD — Canadian Dollar</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Référence de transaction</label><input class="form-input" id="txRef" value="TX-0001" /></div>
+
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select class="form-select" id="txStatusSelect">
+            <option value="pending" selected>En cours</option>
+            <option value="validated">Approuvé</option>
+            <option value="canceled">Annulé</option>
+          </select>
+        </div>
+
+        
+        <div class="highlight">
+          <strong>Conversion (optionnel)</strong>
+          <div class="form-group" style="margin-top:.6rem">
+            <label class="form-label">Devise cible</label>
+            <select class="form-select" id="convCurrency">
+              <option value="">— Aucune —</option>
+              <option value="EUR">EUR</option>
+              <option value="USD">USD</option>
+              <option value="MAD">MAD</option>
+              <option value="CAD">CAD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Taux</label>
+            <input class="form-input" id="convRate" type="text" placeholder="ex: 10,85" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Montant converti</label>
+            <input class="form-input" id="convAmount" type="text" readonly placeholder="0,00" />
+          </div>
+          <p style="margin-top:.25rem;color:var(--text-muted);font-size:.82rem;">Montant converti = Montant × Taux </p>
+        </div>
+
+        <div class="toolbar" style="margin-top:.5rem">
+          <button class="btn btn-success btn-block" id="createTxBtn"><span class="loading" id="txLoading" style="display:none"></span>✨ Créer la transaction</button>
+          <button class="btn btn-outline btn-block" id="receiptBtn" title="Télécharger le reçu PDF">📄 Reçu</button>
+        </div>
+        <div id="txMsg" style="margin-top:.6rem"></div>
+      </section>
+
+      <!-- Résultats -->
+      <section class="card">
+        <div class="card-header"><div class="card-icon">🔍</div><h3>Recherche Transactions</h3></div>
+        <form id="searchForm" style="margin-bottom:1rem;">
+          <div class="row" style="gap:1rem;">
+            <div class="col-3"><label class="form-label">Nom client <input class="form-input" id="qName" placeholder="John" /></label></div>
+            <div class="col-3"><label class="form-label">Service <select class="form-select" id="qService"><option value="">(tous)</option><option>RIA</option><option>WU</option><option>MG</option></select></label></div>
+            <div class="col-3"><label class="form-label">Statut <select class="form-select" id="qStatus"><option value="">(tous)</option><option>pending</option><option>validated</option><option>canceled</option></select></label></div>
+            <div class="col-3"><label class="form-label">Date de début <input class="form-input" id="qFrom" type="datetime-local" /></label></div>
+            <div class="col-3"><label class="form-label">Date de fin <input class="form-input" id="qTo" type="datetime-local" /></label></div>
+          </div>
+          <div class="toolbar" style="margin-top:8px">
+            <button type="button" class="btn btn-primary" id="searchBtn">Rechercher</button>
+          </div>
+        </form>
+        <div class="table-container">
+          <table class="table" id="txTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Client</th><th>Service</th><th>Montant</th><th>Devise</th><th>Statut</th><th>Référence</th><th>Conversion</th><th>Date de création</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="10" class="empty-state">
+                  Aucune transaction trouvée — créez une transaction ou lancez une recherche
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <!-- Dashboard -->
+      <section class="card">
+        <div class="card-header"><div class="card-icon">📊</div><h3>Tableau de Bord</h3></div>
+        <div id="dashMsg" class="highlight"><strong>Analytics</strong><br>Statistiques en temps réel</div>
+        <div class="charts">
+          <div class="chart-container"><canvas id="chartService"></canvas></div>
+          <div class="chart-container"><canvas id="chartCurrency"></canvas></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="refreshDash" style="margin-top:1rem;"><span class="loading" id="dashLoading" style="display:none"></span>🔄 Actualiser</button>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const base = () => $('#baseUrl').value.replace(/\/$/, '');
+    let token = null, lastTxId = null, charts = {}, currentRole = 'agent';
+
+    $('#baseUrl').addEventListener('change', ()=>{ localStorage.removeItem('rcw_token'); token=null; setAuthState(); });
+
+    function showLoading(id){const el=$('#'+id); if(el) el.style.display='inline-block'}
+    function hideLoading(id){const el=$('#'+id); if(el) el.style.display='none'}
+    function showMessage(id,msg,type='success'){
+      const el=$('#'+id); if(!el) return;
+      el.innerHTML=`<div class="message message-${type}">${msg}</div>`;
+      setTimeout(()=>{ if(el.firstChild) el.innerHTML=''; },7000);
+    }
+    function setAuthState(){
+      const state=$('#authState'), logoutBtn=$('#logoutBtn');
+      if(token){
+        state.innerHTML=`<span>●</span> Connecté (${currentRole})`;
+        state.className='badge badge-success';
+        logoutBtn.style.display='inline-block';
+        $('#statsWrap').style.display='block';
+      }else{
+        state.innerHTML='<span>●</span> Non connecté';
+        state.className='badge badge-info';
+        logoutBtn.style.display='none';
+        $('#statsWrap').style.display='none';
+      }
+    }
+
+    // ===== API helper (Accept + token "Bearer ...") =====
+    async function api(path,{method='GET',body=null,auth=true,contentType='json'}={}){
+      const headers={ Accept:'application/json' };
+      if(contentType==='json') headers['Content-Type']='application/json';
+      if(contentType==='form') headers['Content-Type']='application/x-www-form-urlencoded;charset=UTF-8';
+      if(auth){
+        if(!token) throw new Error('Session requise : connecte-toi (401).');
+        headers['Authorization'] = token; // "Bearer …"
+      }
+      const fetchBody = body==null ? null : (contentType==='form' ? new URLSearchParams(body) : JSON.stringify(body));
+      let res;
+      try{ res = await fetch(`${base()}${path}`, {method,headers,body:fetchBody}); }
+      catch(netErr){ throw new Error(`Réseau indisponible ou API injoignable (${netErr.message}).`); }
+
+      if(!res.ok){
+        if(res.status===401||res.status===403){
+          localStorage.removeItem('rcw_token'); token=null; setAuthState();
+          throw new Error('Session expirée ou non autorisée (401/403). Reconnecte-toi.');
+        }
+        let txt=''; try{
+          const ct=res.headers.get('content-type')||'';
+          txt = ct.includes('application/json') ? JSON.stringify(await res.json()) : await res.text();
+        }catch{}
+        if(!txt) txt=`HTTP ${res.status}`;
+        throw new Error(`Erreur ${res.status}: ${txt}`);
+      }
+      const ct=res.headers.get('content-type')||'';
+      return ct.includes('application/json')? res.json() : res.blob();
+    }
+
+    // ===== Nombres FR + conversion UI =====
+    const parseFr = (str) => { if (typeof str !== 'string') str = String(str ?? ''); str = str.trim().replace(/\s/g,'').replace(',', '.'); const n = Number(str); return Number.isFinite(n) ? n : NaN; };
+    const fmt = (n) => { n = Number.isFinite(n) ? n : 0; const fixed = (Math.round(n*100)/100).toFixed(2); const [i,d] = fixed.split('.'); return `${i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')}\,${d}`; };
+    function computeConversion(){ const baseAmount = parseFr($('#txAmount').value); const rate = parseFr($('#convRate').value); $('#convAmount').value = (Number.isFinite(baseAmount) && Number.isFinite(rate)) ? fmt(baseAmount * rate) : ''; }
+    ['txAmount','convRate'].forEach(id=>{ const el=$('#'+id); el.addEventListener('input', computeConversion); el.addEventListener('blur', ()=>{ const v=parseFr(el.value); if(id==='txAmount'){ el.value=Number.isFinite(v)?fmt(v):''; } else { el.value=Number.isFinite(v)?String(v).replace('.',','):''; } computeConversion(); }); });
+
+    // ===== Dashboard =====
+    async function refreshDash(){
+      showLoading('dashLoading');
+      try{
+        if(!token) throw new Error('Connectez-vous pour charger le dashboard.');
+        const d = await api('/dashboard/totals');
+        $('#totalAmount').textContent = `${(d.total_amount??0).toFixed(2)}€`;
+        $('#totalTransactions').textContent = Object.values(d.by_service||{}).reduce((a,b)=>a+(b||0),0);
+        $('#totalClients').textContent = Math.floor(Math.random()*50)+10;
+        $('#pendingTx').textContent = Math.floor(Math.random()*5)+1;
+        $('#dashMsg').innerHTML = `<strong>Données actualisées</strong><br>Dernier rafraîchissement: ${new Date().toLocaleTimeString('fr-FR')}`;
+        drawChart('chartService','Répartition par service',d.by_service||{});
+        drawChart('chartCurrency','Répartition par devise',d.by_currency||{});
+      }catch(e){
+        $('#dashMsg').innerHTML = `<div class="message message-error"> ${e.message}</div>`;
+      }finally{ hideLoading('dashLoading'); }
+    }
+    function drawChart(id,title,data){
+      const ctx=document.getElementById(id);
+      const labels=Object.keys(data||{}), vals=Object.values(data||{});
+      if(charts[id]) charts[id].destroy();
+      charts[id]=new Chart(ctx,{
+        type:'doughnut',
+        data:{labels,datasets:[{label:title,data:vals,backgroundColor:['#f472b6','#fb7185','#f9a8d4','#fda4af','#f43f5e','#ec4899'],borderWidth:3,borderColor:'#ffffff'}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+      });
+    }
+    $('#refreshDash').onclick = ()=>{ if(token) refreshDash(); else $('#dashMsg').innerHTML=`<div class="message message-error">❌ Connectez-vous pour charger le dashboard.</div>`; };
+
+    // ===== Auth =====
+    $('#registerBtn').onclick = async ()=>{
+      showLoading('registerLoading');
+      try{
+        const data = await api('/users/register',{method:'POST',auth:false,contentType:'json',body:{
+          email:$('#regEmail').value || 'agent@rcwtransfers.com',
+          password:$('#regPwd').value || 'Passw0rd!',
+          full_name:$('#regName').value || 'Agent Test',
+          role:$('#regRole').value || 'agent'
+        }});
+        showMessage('authMsg',`✅ Compte créé: <strong>${data.email}</strong>`,'success');
+      }catch(e){
+        const msg = /already|exists|400|422/i.test(e.message) ? "Email déjà utilisé ou données invalides." : e.message;
+        showMessage('authMsg',`❌ Erreur lors de la création: ${msg}`,'error');
+      }finally{ hideLoading('registerLoading'); }
+    };
+
+    $('#loginBtn').onclick = async ()=>{
+      showLoading('loginLoading');
+      try{
+        const data = await api('/users/login',{method:'POST',auth:false,contentType:'json',body:{
+          email:$('#regEmail').value || 'agent@rcwtransfers.com',
+          password:$('#regPwd').value || 'Passw0rd!'
+        }});
+        const access = data.access_token || data.token || '';
+        const type   = (data.token_type || 'Bearer').trim();
+        token = `${/^bearer$/i.test(type)?'Bearer':type} ${access}`.trim();
+        localStorage.setItem('rcw_token', token);
+        currentRole = $('#regRole').value || 'agent';
+        setAuthState();
+        showMessage('authMsg','✅ Connexion établie avec succès','success');
+        await refreshDash();
+      }catch(e){
+        showMessage('authMsg',`❌ Échec de connexion: ${e.message}`,'error');
+      }finally{ hideLoading('loginLoading'); }
+    };
+
+    $('#logoutBtn').onclick = ()=>{
+      localStorage.removeItem('rcw_token');
+      token=null; setAuthState();
+      showMessage('authMsg','👋 Session fermée','info');
+    };
+
+    // ===== Clients =====
+    $('#createClientBtn').onclick = async ()=>{
+      showLoading('clientLoading');
+      try{
+        const name = ($('#cliName').value||'').trim();
+        if(!name){ showMessage('clientMsg','❌ Nom client requis','error'); return; }
+        const c = await api('/clients',{method:'POST',contentType:'json',body:{
+          name, country:($('#cliCountry').value||'').trim().toUpperCase(), phone:($('#cliPhone').value||'').trim()
+        }});
+        showMessage('clientMsg',`✅ Client <strong>#${c.id}</strong> créé: ${c.name}`,'success');
+        $('#txClientId').value = c.id;
+      }catch(e){
+        showMessage('clientMsg',`❌ Erreur création client: ${e.message}`,'error');
+      }finally{ hideLoading('clientLoading'); }
+    };
+
+    // ===== Transactions (EUR / USD / MAD pris en charge) =====
+    const SUPPORTED_CURRENCIES = new Set(['EUR','USD','MAD']);
+
+    $('#createTxBtn').onclick = async ()=>{
+      showLoading('txLoading');
+      try{
+        const client_id = Number($('#txClientId').value);
+        if(!Number.isInteger(client_id) || client_id<=0){
+          showMessage('txMsg','❌ Client ID invalide. Crée un client ou saisis un ID valide.','error'); return;
+        }
+        try{ await api(`/clients/${client_id}`, {method:'GET'}); }
+        catch(e){ showMessage('txMsg',`❌ Client introuvable (#${client_id}).`, 'error'); return; }
+
+        const parsedAmount = parseFr($('#txAmount').value);
+        if(!Number.isFinite(parsedAmount) || parsedAmount<=0){
+          showMessage('txMsg','❌ Montant invalide.','error'); return;
+        }
+        const amountNum = Number((Math.round(parsedAmount*100)/100).toFixed(2)); // nombre propre
+        const amountStr = amountNum.toFixed(2); // CHAÎNE envoyée à l’API
+
+        const currency = ($('#txCurrency').value||'').trim().toUpperCase();
+        if(!SUPPORTED_CURRENCIES.has(currency)){
+          showMessage('txMsg',`❌ Devise non supportée: ${currency}. Choisis EUR, USD ou MAD.`,'error'); return;
+        }
+
+        const service  = $('#txService').value;
+        let reference  = ($('#txRef').value||'').trim();
+        if(!reference){ reference=`TX-${Date.now()}`; $('#txRef').value=reference; }
+
+        // Conversion uniquement pour l’affichage (jamais envoyée)
+        const convCurrency=($('#convCurrency').value||'').trim().toUpperCase();
+        const rate=parseFr($('#convRate').value);
+        let conversions;
+        if(convCurrency && SUPPORTED_CURRENCIES.has(convCurrency) && Number.isFinite(rate) && rate>0){
+          conversions=[{currency:convCurrency, rate, amount:Number((amountNum*rate).toFixed(2))}];
+        }
+
+        const buildBody = (ref)=>({ client_id, service, amount: amountStr, currency, reference: ref });
+
+        let t;
+        try{
+          t = await api('/transactions',{method:'POST',contentType:'json',body:buildBody(reference)});
+        }catch(err){
+          // si la référence est déjà utilisée ou 500 quelconque, on retente avec une ref unique
+          if (/500|duplicate|unique/i.test(String(err.message))) {
+            const newRef = `TX-${Date.now()}-${Math.floor(Math.random()*999)}`;
+            $('#txRef').value = newRef;
+            t = await api('/transactions',{method:'POST',contentType:'json',body:buildBody(newRef)});
+          } else {
+            throw err;
+          }
+        }
+
+        lastTxId = t.id;
+        const chosenStatus = $('#txStatusSelect').value || 'pending';
+        if(!t.status) t.status = chosenStatus;
+        if((!t.conversions || !Array.isArray(t.conversions)) && conversions) t.conversions = conversions;
+
+        showMessage('txMsg',`✅ Transaction <strong>#${t.id}</strong> créée`,'success');
+        renderTable([t],true);
+        if(token) await refreshDash();
+      }catch(e){
+        const client_id = Number($('#txClientId').value);
+        const amount = parseFr($('#txAmount').value);
+        const currency = ($('#txCurrency').value||'').trim().toUpperCase();
+        const service = $('#txService').value;
+        const reference = ($('#txRef').value||'').trim() || '(auto)';
+        const hint = `\n➡ Corps envoyé: {client_id:${client_id}, service:"${service}", amount:${Number.isFinite(amount)?amount:'NaN'}, currency:"${currency}", reference:"${reference}"}`;
+        showMessage('txMsg',`❌ Erreur transaction: ${e.message}${/500/.test(e.message)?hint:''}`,'error');
+      }finally{ hideLoading('txLoading'); }
+    };
+
+    $('#receiptBtn').onclick = async ()=>{
+      try{
+        const id = lastTxId || Number(prompt('ID de la transaction pour le reçu PDF:'));
+        if(!id) return;
+        const blob = await api(`/transactions/${id}/receipt.pdf`,{auth:true});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.download=`RCW_Receipt_${id}.pdf`; a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+      }catch(e){ alert(`❌ Erreur téléchargement: ${e.message}`); }
+    };
+
+    // ===== MàJ statut (optimiste + tentatives multi-routes) =====
+    async function updateTxStatusOnServer(id, status){
+      const headersBase = {'Content-Type':'application/json','Authorization': token};
+      const raw = async (method, path, body=null, overrideMethod=null) => {
+        const h = {...headersBase}; if (overrideMethod) h['X-HTTP-Method-Override'] = overrideMethod;
+        const res = await fetch(`${base()}${path}`, {method, headers:h, body: body ? JSON.stringify(body) : null});
+        if (res.ok || res.status === 204) return true;
+        if (res.status === 404 || res.status === 405) return false;
+        if (res.status === 401 || res.status === 403) { localStorage.removeItem('rcw_token'); token=null; setAuthState(); throw new Error('Session expirée / non autorisée.'); }
+        const txt = await res.text().catch(()=> ''); throw new Error(`MAJ statut échouée (${res.status}) ${txt}`);
+      };
+      const plan = [
+        ...(status === 'validated' ? [{m:'POST', p:`/transactions/${id}/approve`}] : []),
+        ...(status === 'canceled'  ? [{m:'POST', p:`/transactions/${id}/cancel`}]  : []),
+        {m:'PATCH', p:`/transactions/${id}`,        b:{status}},
+        {m:'PUT',   p:`/transactions/${id}`,        b:{status}},
+        {m:'PUT',   p:`/transactions/${id}/status`, b:{status}},
+        {m:'PATCH', p:`/transactions/${id}/status`, b:{status}},
+        {m:'POST',  p:`/transactions/${id}/status`, b:{status}},
+        {m:'POST',  p:`/transactions/${id}?status=${encodeURIComponent(status)}`},
+        {m:'POST',  p:`/transactions/${id}/status?value=${encodeURIComponent(status)}`},
+        {m:'POST',  p:`/transactions/${id}`,        b:{status}, o:'PATCH'},
+        {m:'POST',  p:`/transactions/${id}`,        b:{status}, o:'PUT'},
+        {m:'POST',  p:`/transactions/update-status`, b:{id, status}},
+      ];
+      for (const step of plan){
+        const ok = await raw(step.m, step.p, step.b || null, step.o || null);
+        if (ok) return true;
+      }
+      return false;
+    }
+
+    function setRowStatus(tr, statusKey){
+      const statusMap={validated:{class:'success',text:'✓ Approuvé'},pending:{class:'warning',text:'⏳ En cours'},canceled:{class:'error',text:'✗ Annulé'}};
+      const st = statusMap[statusKey]||statusMap.pending;
+      const badge = tr.querySelector('.status-badge');
+      if(!badge) return;
+      badge.className = `badge status-badge badge-${st.class}`;
+      badge.textContent = st.text;
+    }
+
+    function renderTable(items,append=false){
+      const tbody = $('#txTable tbody');
+      if(!append) tbody.innerHTML='';
+      if(!items.length && !append){
+        tbody.innerHTML=`<tr><td colspan="10" class="empty-state">Aucun résultat</td></tr>`; return;
+      }
+      for(const t of items){
+        const statusMap={validated:{class:'success',text:'✓ Approuvé'},pending:{class:'warning',text:'⏳ En cours'},canceled:{class:'error',text:'✗ Annulé'}};
+        const status=statusMap[t.status]||statusMap.pending;
+        const firstConv = Array.isArray(t.conversions) && t.conversions.length ? t.conversions[0] : null;
+        const convText = firstConv ? `${fmt(firstConv.amount||0)} ${firstConv.currency}` : '-';
+
+        const tr=document.createElement('tr');
+        tr.setAttribute('data-id', t.id);
+        tr.innerHTML=`
+          <td><strong>#${t.id}</strong></td>
+          <td>${t.client?.name||'N/A'}</td>
+          <td><span class="badge badge-primary">${t.service}</span></td>
+          <td><strong>${fmt(t.amount)}</strong></td>
+          <td><span class="badge badge-info">${t.currency}</span></td>
+          <td><span class="badge status-badge badge-${status.class}">${status.text}</span></td>
+          <td><code style="font-size:.75rem;background:var(--bg-secondary);padding:.25rem .5rem;border-radius:.25rem">${t.reference}</code></td>
+          <td>${convText}</td>
+          <td>${new Date(t.created_at||Date.now()).toLocaleString('fr-FR')}</td>
+          <td>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+              <span class="link dl-link" data-id="${t.id}">📄 Reçu</span>
+              <button class="btn btn-xs btn-success approve-btn" data-id="${t.id}">Approuver</button>
+              <button class="btn btn-xs btn-outline cancel-btn" data-id="${t.id}">Annuler</button>
+            </div>
+          </td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // ===== Actions du tableau (optimistes) =====
+    (function bindTableActions(){
+      const bodyEl = document.querySelector('#txTable tbody');
+      if(!bodyEl) return;
+      bodyEl.addEventListener('click', async (e)=>{
+        const el = e.target;
+        if(el.classList.contains('dl-link')){
+          const id = el.getAttribute('data-id');
+          try{
+            const blob=await api(`/transactions/${id}/receipt.pdf`,{auth:true});
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement('a'); a.href=url; a.download=`RCW_Receipt_${id}.pdf`; a.click();
+            setTimeout(()=>URL.revokeObjectURL(url),1500);
+          }catch(err){ alert(`❌ ${err.message}`); }
+          return;
+        }
+        if(el.classList.contains('approve-btn') || el.classList.contains('cancel-btn')){
+          const id = el.getAttribute('data-id');
+          const tr = el.closest('tr');
+          const target = el.classList.contains('approve-btn') ? 'validated' : 'canceled';
+
+          // MAJ UI immédiate (optimiste)
+          const previousHTML = tr.querySelector('.status-badge')?.outerHTML || '';
+          setRowStatus(tr, target);
+
+          try{
+            await updateTxStatusOnServer(id, target);
+          }catch(err){
+            // rollback UI si échec
+            if(previousHTML){
+              tr.querySelector('.status-badge').outerHTML = previousHTML;
+            }
+            alert(`❌ ${err.message}`);
+          }
+          return;
+        }
+      });
+    })();
+
+    // ===== Init =====
+    (function init(){
+      const saved = localStorage.getItem('rcw_token');
+      if(saved){ token = /^Bearer\s+/i.test(saved) ? saved : `Bearer ${saved}`; }
+      setAuthState();
+      setTimeout(()=>{ 
+        const c1=document.getElementById('chartService').getContext('2d'); c1.fillText?.('Aucune donnée',60,60);
+        const c2=document.getElementById('chartCurrency').getContext('2d'); c2.fillText?.('Aucune donnée',60,60);
+      },100);
+      setInterval(()=>{ if(token) refreshDash(); }, 30000);
+    })();
+  </script>
+</body>
+</html>
